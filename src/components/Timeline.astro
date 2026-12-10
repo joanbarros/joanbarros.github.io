@@ -1,0 +1,87 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatPeriod } from "../lib/period";
+
+interface Props {
+  entries: CollectionEntry<"timeline">[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    entries.map(({ data }) => (
+      <li class="row">
+        <p class="period">{formatPeriod(data.start, data.end, "long")}</p>
+        <h3>
+          {data.url ? (
+            <a href={data.url} rel="noopener">
+              {data.org}
+            </a>
+          ) : (
+            data.org
+          )}
+          {data.role && <span class="role">{data.role}</span>}
+        </h3>
+        <div class="summary">{data.summary?.split("\n").map((paragraph) => <p>{paragraph}</p>)}</div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 46rem) {
+    .row {
+      grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: 0 1.5rem;
+      align-items: baseline;
+    }
+  }
+  .period {
+    margin: 0;
+    font: 0.8125rem/1.5 var(--font-mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  .row:hover h3 {
+    color: var(--accent);
+  }
+  .role {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .summary {
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+  .summary p {
+    margin: 0;
+  }
+  .summary p + p {
+    margin-top: 0.6rem;
+  }
+</style>

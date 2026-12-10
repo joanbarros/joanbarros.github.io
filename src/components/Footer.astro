@@ -1,0 +1,64 @@
+---
+import { profile } from "../data/profile";
+
+const year = new Date().getFullYear();
+const links = profile.links.filter((link) => link.icon);
+---
+
+<footer class="site-footer">
+  <div class="container row">
+    <p>© {year} {profile.name.toLowerCase()}</p>
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} rel="me noopener">
+              {link.label.toLowerCase()}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href={`mailto:${profile.email}`}>email</a></li>
+      <li><a href="/rss.xml">rss</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+    padding-block: 1.5rem;
+    color: var(--muted);
+    font: 0.8125rem/1.5 var(--font-mono);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+  p {
+    margin: 0;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    text-decoration: none;
+    color: var(--text);
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  @media print {
+    .site-footer {
+      display: none;
+    }
+  }
+</style>

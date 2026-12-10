@@ -1,0 +1,138 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Timeline from "../components/Timeline.astro";
+import PostList from "../components/PostList.astro";
+import { profile } from "../data/profile";
+import { sortTimeline } from "../lib/period";
+import { getPosts } from "../lib/posts";
+
+const entries = sortTimeline(await getCollection("timeline"));
+const latest = (await getPosts()).slice(0, 3);
+const [lead, ...rest] = profile.intro;
+---
+
+<Base>
+  <Header slot="header" />
+
+  <section class="hero container" aria-labelledby="hero-title">
+    <p class="prompt">~/santo-domingo <span>$</span> whoami</p>
+    <h1 id="hero-title">{profile.name}<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub"><strong>{profile.headline}.</strong> {lead}</p>
+  </section>
+
+  <section class="grid" aria-label="Overview">
+    <div class="container cells">
+      <div class="cell">
+        <h2 class="label">about</h2>
+        {rest.map((paragraph) => <p>{paragraph}</p>)}
+        <p><a href="/about/">More about me and how to reach me</a></p>
+      </div>
+      <div class="cell">
+        <h2 class="label">strengths</h2>
+        <ul>{profile.strengths.map((item) => <li>{item}</li>)}</ul>
+      </div>
+      <div class="cell">
+        <h2 class="label">stack</h2>
+        <ul>{profile.technologies.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="container block" aria-labelledby="work-title">
+    <h2 id="work-title" class="label">work</h2>
+    <Timeline entries={entries} />
+    <p class="more"><a href="/resume/">Printable resume</a></p>
+  </section>
+
+  {
+    latest.length > 0 && (
+      <section class="container block" aria-labelledby="writing-title">
+        <h2 id="writing-title" class="label">writing</h2>
+        <PostList posts={latest} />
+        <p class="more"><a href="/blog/">All posts</a></p>
+      </section>
+    )
+  }
+
+  <Footer slot="footer" />
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 9vw, 6.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  h1 {
+    font-size: clamp(2.75rem, 7.5vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    margin: 0;
+  }
+  .sub {
+    font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+    color: var(--muted);
+    max-width: 44ch;
+    margin: 1.4rem 0 0;
+  }
+  .sub strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .grid {
+    border-block: 1px solid var(--border);
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cell {
+    padding-block: 1.75rem;
+    color: var(--soft);
+  }
+  .cell + .cell {
+    border-top: 1px solid var(--border);
+  }
+  .cell p {
+    margin: 0 0 0.75rem;
+  }
+  .cell ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cell li {
+    padding-block: 0.3rem;
+    border-top: 1px solid var(--border);
+  }
+  .cell li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  @media (min-width: 52rem) {
+    .cells {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cell {
+      padding-inline: 1.75rem;
+    }
+    .cell:first-child {
+      padding-left: 0;
+    }
+    .cell:last-child {
+      padding-right: 0;
+    }
+    .cell + .cell {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+  }
+  .block {
+    padding-top: 2.5rem;
+  }
+  .more {
+    margin: 1.5rem 0 0;
+    font: 0.8125rem var(--font-mono);
+  }
+</style>

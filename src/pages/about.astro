@@ -1,0 +1,144 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Icon from "../components/Icon.astro";
+import portrait from "../assets/me.jpg";
+import { profile } from "../data/profile";
+---
+
+<Base title="About" description={`About ${profile.name} and how to get in touch.`}>
+  <Header slot="header" />
+
+  <section class="container about" aria-labelledby="about-title">
+    <div class="text">
+      <p class="prompt">~/about <span>$</span> cat README.md</p>
+      <h1 id="about-title">About</h1>
+      {profile.intro.map((paragraph) => <p class="lead">{paragraph}</p>)}
+
+      <h2 class="label">languages</h2>
+      <ul class="plain">
+        {profile.languages.map((lang) => <li>{lang.name}<span>{lang.level}</span></li>)}
+      </ul>
+
+      <h2 id="contact" class="label">contact</h2>
+      <p>The fastest way to reach me is email. I'm also on the networks below.</p>
+      <ul class="plain links">
+        <li>
+          <a href={`mailto:${profile.email}`}><Icon name="email" />{profile.email}</a>
+        </li>
+        {
+          profile.links.map((link) => (
+            <li>
+              <a href={link.href} rel="me noopener">
+                {link.icon && <Icon name={link.icon} />}
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <figure class="pic">
+      <Image
+        src={portrait}
+        alt={`Portrait of ${profile.name}`}
+        width={320}
+        height={400}
+        densities={[1, 2]}
+        loading="eager"
+      />
+      <figcaption><span>●</span> {profile.location}</figcaption>
+    </figure>
+  </section>
+
+  <Footer slot="footer" />
+</Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: clamp(3rem, 7vw, 5rem);
+  }
+  @media (min-width: 52rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      gap: 4rem;
+    }
+    .pic {
+      position: sticky;
+      top: 5rem;
+      align-self: start;
+      margin-top: 5.5rem;
+    }
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    letter-spacing: -0.04em;
+    margin: 0 0 1.5rem;
+  }
+  .lead {
+    font-size: 1.125rem;
+    color: var(--soft);
+    max-width: 60ch;
+    margin: 0 0 1rem;
+  }
+  .label {
+    margin-top: 2.5rem;
+  }
+  .text > p:not(.lead, .prompt) {
+    color: var(--soft);
+    margin: 0 0 1rem;
+  }
+  .plain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 30rem;
+  }
+  .plain li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.45rem;
+    border-top: 1px solid var(--border);
+  }
+  .plain li:first-child {
+    border-top: 0;
+  }
+  .plain li span {
+    font: 0.8125rem var(--font-mono);
+    color: var(--muted);
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .pic {
+    margin: 0;
+    max-width: 17rem;
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+  }
+  .pic :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font: 0.75rem var(--font-mono);
+    color: var(--muted);
+  }
+  figcaption span {
+    color: var(--accent);
+  }
+</style>

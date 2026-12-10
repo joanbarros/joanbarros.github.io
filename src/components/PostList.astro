@@ -1,0 +1,70 @@
+---
+import { formatDate, type Post } from "../lib/posts";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="posts">
+  {
+    posts.map((post) => (
+      <li>
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <div>
+          <a href={`/blog/${post.id}/`}>
+            {post.data.title}
+            {post.data.draft && <span class="draft">draft</span>}
+          </a>
+          <p>{post.data.description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (min-width: 46rem) {
+    li {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 0 1.5rem;
+      align-items: baseline;
+    }
+  }
+  time {
+    font: 0.8125rem var(--font-mono);
+    color: var(--muted);
+  }
+  a {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  p {
+    margin: 0.2rem 0 0;
+    color: var(--soft);
+    font-size: 0.9375rem;
+  }
+  .draft {
+    margin-left: 0.6rem;
+    padding: 0.05rem 0.4rem;
+    font: 0.75rem var(--font-mono);
+    color: var(--on-accent);
+    background: var(--accent);
+    vertical-align: 0.15em;
+  }
+</style>
