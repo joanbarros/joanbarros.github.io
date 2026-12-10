@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatPeriod } from "../lib/period";
 
@@ -12,34 +11,22 @@ const { entries } = Astro.props;
 
 <ol class="timeline">
   {
-    entries.map(({ data }) => {
-      const period = formatPeriod(data.start, data.end);
-      return (
-        <li class="item">
-          <div class="marker" aria-hidden="true">
-            {data.logo ? (
-              <Image src={data.logo} alt="" width={48} height={48} densities={[1, 2]} />
-            ) : (
-              <span class="dot" />
-            )}
-          </div>
-          <article class="card">
-            {period && <p class="period">{period}</p>}
-            <h3>
-              {data.url ? (
-                <a href={data.url} rel="noopener">
-                  {data.org}
-                </a>
-              ) : (
-                data.org
-              )}
-            </h3>
-            {data.role && <p class="role">{data.role}</p>}
-            {data.summary?.split("\n").map((paragraph) => <p class="summary">{paragraph}</p>)}
-          </article>
-        </li>
-      );
-    })
+    entries.map(({ data }) => (
+      <li class="row">
+        <p class="period">{formatPeriod(data.start, data.end, "long")}</p>
+        <h3>
+          {data.url ? (
+            <a href={data.url} rel="noopener">
+              {data.org}
+            </a>
+          ) : (
+            data.org
+          )}
+          {data.role && <span class="role">{data.role}</span>}
+        </h3>
+        <div class="summary">{data.summary?.split("\n").map((paragraph) => <p>{paragraph}</p>)}</div>
+      </li>
+    ))
   }
 </ol>
 
@@ -48,76 +35,53 @@ const { entries } = Astro.props;
     list-style: none;
     margin: 0;
     padding: 0;
-    position: relative;
   }
-  .timeline::before {
-    content: "";
-    position: absolute;
-    left: 23px;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 2px;
-    background: var(--border);
-  }
-  .item {
+  .row {
     display: grid;
-    grid-template-columns: 48px 1fr;
-    gap: 1.25rem;
-    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--border);
   }
-  .item + .item {
-    margin-top: 1.5rem;
-  }
-  .marker {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--surface);
-    border: 2px solid var(--border);
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    position: relative;
-  }
-  .marker :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1rem 1.25rem;
+  @media (min-width: 46rem) {
+    .row {
+      grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: 0 1.5rem;
+      align-items: baseline;
+    }
   }
   .period {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--accent);
+    font: 0.8125rem/1.5 var(--font-mono);
+    color: var(--muted);
+    white-space: nowrap;
   }
   h3 {
-    margin: 0.15rem 0 0;
-    font-size: 1.1rem;
+    margin: 0;
+    font-size: 1.0625rem;
   }
   h3 a {
     text-decoration: none;
   }
-  h3 a:hover {
-    text-decoration: underline;
+  .row:hover h3 {
+    color: var(--accent);
   }
   .role {
-    margin: 0.1rem 0 0;
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--muted);
-    font-size: 0.95rem;
   }
   .summary {
-    margin: 0.6rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+  .summary p {
+    margin: 0;
+  }
+  .summary p + p {
+    margin-top: 0.6rem;
   }
 </style>
